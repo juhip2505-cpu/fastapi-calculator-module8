@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .calculator {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+            width: 340px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 8px 0;
+            font-size: 16px;
+        }
+
+        .buttons {
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            background-color: #222;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        #result {
+            margin-top: 22px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #error {
+            margin-top: 12px;
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="calculator">
+        <h1>FastAPI Calculator</h1>
+
+        <input id="a" type="number" step="any" placeholder="Enter first number">
+        <input id="b" type="number" step="any" placeholder="Enter second number">
+
+        <div class="buttons">
+            <button id="add" onclick="calculate('add')">Add</button>
+            <button id="subtract" onclick="calculate('subtract')">Subtract</button>
+            <button id="multiply" onclick="calculate('multiply')">Multiply</button>
+            <button id="divide" onclick="calculate('divide')">Divide</button>
+        </div>
+
+        <div id="result">Result:</div>
+        <div id="error"></div>
+    </div>
+
+    <script>
+        async function calculate(operation) {
+            const firstNumber = document.getElementById("a").value;
+            const secondNumber = document.getElementById("b").value;
+            const resultElement = document.getElementById("result");
+            const errorElement = document.getElementById("error");
+
+            errorElement.textContent = "";
+
+            if (firstNumber === "" || secondNumber === "") {
+                resultElement.textContent = "Result:";
+                errorElement.textContent = "Please enter both numbers.";
+                return;
+            }
+
+            try {
+                const response = await fetch(`/${operation}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        a: Number(firstNumber),
+                        b: Number(secondNumber)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Calculation failed.");
+                }
+
+                resultElement.textContent = `Result: ${data.result}`;
+            } catch (error) {
+                resultElement.textContent = "Result:";
+                errorElement.textContent = error.message;
+            }
+        }
+    </script>
+</body>
+</html>
